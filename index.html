@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Yoru Club — 夜のアニメ・ファンクラブ</title>
+  <style>
+    :root {
+      --bg: #080910;
+      --bg-2: #0d101c;
+      --surface: #131726;
+      --surface-2: #1a2033;
+      --border: rgba(190, 200, 255, 0.10);
+      --border-bright: rgba(190, 200, 255, 0.22);
+      --text: #f2f3fa;
+      --muted: #9aa3bc;
+      --accent: #8fa6ff;
+      --accent-2: #c58cff;
+      --cyan: #6fe3e1;
+      --gold: #f5c97b;
+      --radius: 20px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; }
+
+    body {
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, "Hiragino Sans", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(1000px 700px at 12% 0%, rgba(143, 166, 255, 0.12), transparent 62%),
+        radial-gradient(900px 650px at 90% 22%, rgba(197, 140, 255, 0.10), transparent 60%),
+        radial-gradient(800px 600px at 50% 100%, rgba(111, 227, 225, 0.06), transparent 65%),
+        var(--bg);
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    /* Night sky dots */
+    .stars {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background-image:
+        radial-gradient(1.5px 1.5px at 12% 18%, rgba(255,255,255,0.7), transparent),
+        radial-gradient(1px 1px at 28% 42%, rgba(255,255,255,0.5), transparent),
+        radial-gradient(2px 2px at 44% 12%, rgba(255,255,255,0.55), transparent),
+        radial-gradient(1px 1px at 62% 30%, rgba(255,255,255,0.6), transparent),
+        radial-gradient(1.5px 1.5px at 78% 14%, rgba(255,255,255,0.45), transparent),
+        radial-gradient(1px 1px at 88% 48%, rgba(255,255,255,0.55), transparent),
+        radial-gradient(1.5px 1.5px at 18% 72%, rgba(255,255,255,0.4), transparent),
+        radial-gradient(1px 1px at 72% 78%, rgba(255,255,255,0.5), transparent),
+        radial-gradient(1px 1px at 36% 88%, rgba(255,255,255,0.45), transparent);
+      opacity: 0.75;
+      animation: twinkle 7s ease-in-out infinite alternate;
+    }
+
+    @keyframes twinkle {
+      from { opacity: 0.45; }
+      to { opacity: 0.9; }
+    }
+
+    .wrap {
+      position: relative;
+      z-index: 1;
+      width: min(1120px, 100% - 40px);
+      margin: 0 auto;
+    }
+
+    /* Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      background: rgba(8, 9, 16, 0.72);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      height: 70px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 11px;
+      text-decoration: none;
+      color: var(--text);
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      font-size: 15px;
+    }
+
+    .brand-mark {
+      display: grid;
+      place-items: center;
+      width: 34px;
+      height: 34px;
+      border-radius: 11px;
+      color: #0b0d16;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      box-shadow: 0 0 22px rgba(143, 166, 255, 0.35);
+    }
+
+    .brand-mark svg { width: 19px; height: 19px; }
+    .brand span small { color: var(--muted); font-weight: 500; letter-spacing: 0.02em; margin-left: 4px; }
+
+    .nav-links { display: flex; align-items: center; gap: 26px; }
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 500;
+      transition: color 0.2s ease;
+    }
+    .nav-links a:hover { color: var(--text); }
+
+    .nav-btn {
+      padding: 9px 16px;
+      font: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+      border: 1px solid var(--border-bright);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.04);
+      transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+    }
+    .nav-btn:hover { background: rgba(143, 166, 255, 0.14); border-color: var(--accent); transform: translateY(-1px); }
+    .nav-btn.joined { color: #0b0d16; background: linear-gradient(135deg, var(--accent), var(--accent-2)); border-color: transparent; }
+
+    /* Hero */
+    .hero {
+      position: relative;
+      padding: 96px 0 84px;
+      text-align: center;
+    }
+
+    .hero::before {
+      content: "";
+      position: absolute;
+      top: 20px;
+      left: 50%;
+      width: min(620px, 90vw);
+      height: 420px;
+      transform: translateX(-50%);
+      background: radial-gradient(circle, rgba(143, 166, 255, 0.18), transparent 68%);
+      filter: blur(10px);
+      pointer-events: none;
+    }
+
+    .moon {
+      width: 62px;
+      height: 62px;
+      margin: 0 auto 26px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      color: var(--gold);
+      background: radial-gradient(circle at 35% 30%, rgba(245, 201, 123, 0.22), rgba(245, 201, 123, 0.03));
+      border: 1px solid rgba(245, 201, 123, 0.25);
+      box-shadow: 0 0 45px rgba(245, 201, 123, 0.18);
+    }
+    .moon svg { width: 32px; height: 32px; }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 7px 14px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent);
+      border: 1px solid rgba(143, 166, 255, 0.25);
+      border-radius: 999px;
+      background: rgba(143, 166, 255, 0.08);
+    }
+    .eyebrow .dot {
+      width: 6px; height: 6px; border-radius: 50%;
+      background: var(--cyan);
+      box-shadow: 0 0 10px var(--cyan);
+    }
+
+    h1 {
+      margin: 24px 0 10px;
+      font-size: clamp(3rem, 9vw, 5.4rem);
+      line-height: 1;
+      letter-spacing: -0.045em;
+      font-weight: 800;
+      background: linear-gradient(115deg, #ffffff 15%, #c4d0ff 55%, #d9b3ff 90%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .jp {
+      margin: 0;
+      font-size: clamp(14px, 2.5vw, 17px);
+      letter-spacing: 0.35em;
+      color: var(--muted);
+    }
+
+    .tagline {
+      margin: 26px auto 0;
+      max-width: 54ch;
+      font-size: clamp(15px, 2vw, 17px);
+      line-height: 1.75;
+      color: var(--muted);
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 14px;
+      margin-top: 34px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 14px 26px;
+      min-height: 48px;
+      font: inherit;
+      font-size: 15px;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      border-radius: 13px;
+      border: 1px solid transparent;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease, background 0.18s ease;
+    }
+    .btn svg { width: 18px; height: 18px; transition: transform 0.22s ease; }
+    .btn:hover { transform: translateY(-2px); }
+    .btn:hover svg { transform: translateX(3px); }
+    .btn:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
+
+    .btn-primary {
+      color: #0b0d16;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      box-shadow: 0 12px 34px rgba(143, 166, 255, 0.30), inset 0 1px 0 rgba(255,255,255,0.4);
+    }
+    .btn-primary:hover { filter: brightness(1.08); box-shadow: 0 16px 40px rgba(143, 166, 255, 0.42); }
+
+    .btn-ghost {
+      color: var(--text);
+      border-color: var(--border-bright);
+      background: rgba(255, 255, 255, 0.035);
+    }
+    .btn-ghost:hover { background: rgba(255, 255, 255, 0.08); border-color: var(--accent); }
+
+    .stats {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px 40px;
+      margin: 56px auto 0;
+      padding-top: 28px;
+      max-width: 640px;
+      border-top: 1px solid var(--border);
+    }
+    .stat strong {
+      display: block;
+      font-size: 22px;
+      letter-spacing: -0.02em;
+      background: linear-gradient(120deg, #fff, var(--accent));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .stat span { font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+
+    /* Toasts / status */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translate(-50%, 20px);
+      z-index: 50;
+      padding: 12px 20px;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text);
+      border: 1px solid var(--border-bright);
+      border-radius: 999px;
+      background: rgba(26, 32, 51, 0.95);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+    /* Sections */
+    section { padding: 72px 0; }
+
+    .section-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-bottom: 34px;
+    }
+    .section-kicker {
+      display: block;
+      margin-bottom: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--cyan);
+    }
+    h2 {
+      margin: 0;
+      font-size: clamp(2rem, 5vw, 3rem);
+      letter-spacing: -0.035em;
+      line-height: 1.1;
+      font-weight: 750;
+    }
+    .section-sub { margin: 10px 0 0; color: var(--muted); font-size: 15px; }
+    .section-note {
+      font-size: 13px;
+      color: var(--muted);
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    /* Ranking grid */
+    .rank-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    .anime-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      min-height: 250px;
+      padding: 26px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: linear-gradient(160deg, rgba(255,255,255,0.04), rgba(255,255,255,0.01)), var(--surface);
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.28);
+      overflow: hidden;
+      transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+      animation: fadeUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .anime-card:hover {
+      transform: translateY(-5px);
+      border-color: var(--border-bright);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    }
+
+    .anime-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(360px 220px at 100% 0%, var(--card-glow), transparent 72%);
+      pointer-events: none;
+    }
+
+    .anime-card::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 24px;
+      right: 24px;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--card-accent), transparent);
+      opacity: 0.75;
+      pointer-events: none;
+    }
+
+    .rank-num {
+      position: absolute;
+      top: 6px;
+      right: 18px;
+      font-size: 96px;
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: -0.06em;
+      color: rgba(255, 255, 255, 0.035);
+      pointer-events: none;
+      user-select: none;
+    }
+
+    .card-top {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .rank-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 44px;
+      height: 30px;
+      padding: 0 10px;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      color: #0b0d16;
+      border-radius: 9px;
+      background: linear-gradient(135deg, var(--card-accent), var(--card-accent-2));
+      box-shadow: 0 6px 18px var(--card-glow);
+    }
+
+    .anime-card:first-child { grid-column: 1 / -1; min-height: 270px; }
+    .anime-card:first-child h3 { font-size: clamp(1.6rem, 4vw, 2.2rem); }
+
+    .fav-btn {
+      display: grid;
+      place-items: center;
+      width: 34px;
+      height: 34px;
+      cursor: pointer;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.03);
+      transition: color 0.2s ease, border-color 0.2s ease, background 0.2s ease, transform 0.2s ease;
+    }
+    .fav-btn:hover { color: var(--card-accent); border-color: var(--card-accent); transform: scale(1.06); }
+    .fav-btn[aria-pressed="true"] { color: #ff8fb8; background: rgba(255, 143, 184, 0.12); border-color: rgba(255, 143, 184, 0.35); }
+    .fav-btn svg { width: 16px; height: 16px; }
+
+    .card-body { position: relative; margin-top: auto; padding-top: 26px; }
+
+    .meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .tag {
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      color: var(--card-accent, var(--accent));
+      background: rgba(255, 255, 255, 0.055);
+      border: 1px solid var(--card-glow);
+    }
+
+    h3 {
+      margin: 0 0 10px;
+      font-size: 1.35rem;
+      line-height: 1.25;
+      letter-spacing: -0.02em;
+    }
+
+    .blurb {
+      margin: 0;
+      font-size: 14px;
+      line-height: 1.65;
+      color: var(--muted);
+      max-width: 60ch;
+    }
+
+    .why {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px dashed var(--border);
+      font-size: 13px;
+      line-height: 1.6;
+      color: #c6cee4;
+    }
+    .why strong { color: var(--card-accent, var(--accent)); font-weight: 600; }
+
+    /* About / join */
+    .about {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 24px;
+      align-items: stretch;
+    }
+
+    .panel {
+      padding: 36px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: linear-gradient(160deg, rgba(255,255,255,0.045), rgba(255,255,255,0.01)), var(--surface);
+    }
+
+    .panel h2 { font-size: clamp(1.6rem, 3.5vw, 2.2rem); }
+    .panel p { margin: 16px 0 0; color: var(--muted); line-height: 1.75; font-size: 15px; }
+
+    .club-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: flex-start;
+      gap: 14px;
+      background:
+        radial-gradient(320px 220px at 90% 10%, rgba(197, 140, 255, 0.18), transparent 70%),
+        linear-gradient(160deg, rgba(143, 166, 255, 0.10), rgba(255,255,255,0.01)), var(--surface-2);
+    }
+    .club-card .quote {
+      margin: 0;
+      font-size: 17px;
+      line-height: 1.6;
+      font-weight: 500;
+      color: var(--text);
+    }
+    .member-count { font-size: 13px; color: var(--muted); }
+    .member-count strong { color: var(--cyan); }
+
+    footer {
+      padding: 32px 0 42px;
+      margin-top: 20px;
+      border-top: 1px solid var(--border);
+      text-align: center;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    footer .moon-glyph { color: var(--gold); margin-right: 6px; }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(18px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 760px) {
+      .hero { padding: 64px 0 56px; }
+      .nav-links a { display: none; }
+      .rank-grid, .about { grid-template-columns: 1fr; }
+      .anime-card:first-child { grid-column: auto; }
+      .panel { padding: 28px; }
+      section { padding: 52px 0; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="stars" aria-hidden="true"></div>
+
+  <header>
+    <div class="wrap nav">
+      <a class="brand" href="#top">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.4 14.6A8.5 8.5 0 1 1 9.4 3.6a6.8 6.8 0 0 0 11 11Z"/></svg>
+        </span>
+        YORU CLUB <small>夜のクラブ</small>
+      </a>
+      <nav class="nav-links" aria-label="Main navigation">
+        <a href="#top5">Top 5</a>
+        <a href="#about">About</a>
+        <button class="nav-btn" id="join-nav" type="button">Join the club</button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="wrap">
+        <div class="moon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.4 14.6A8.5 8.5 0 1 1 9.4 3.6a6.8 6.8 0 0 0 11 11Z"/></svg>
+        </div>
+        <span class="eyebrow"><span class="dot" aria-hidden="true"></span> For the ones who stay past the credits</span>
+        <h1>Yoru Club</h1>
+        <p class="jp">夜のアニメ・ファンクラブ</p>
+        <p class="tagline">A little late-night corner for the stories that hit differently after dark — the worlds we replay in our heads long after the screen goes black.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#top5">
+            Explore my top 5
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </a>
+          <button class="btn btn-ghost" id="join-hero" type="button">Join the club</button>
+        </div>
+        <div class="stats" aria-label="Club stats">
+          <div class="stat"><strong>05</strong><span>All-time favorites</span></div>
+          <div class="stat"><strong>∞</strong><span>Late nights</span></div>
+          <div class="stat"><strong>100%</strong><span>Ending-credit tears</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="top5">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <span class="section-kicker">The Hall of Fame</span>
+            <h2>My Top 5 Anime</h2>
+            <p class="section-sub">Five worlds I keep coming back to, ranked from 1 to 5.</p>
+          </div>
+          <span class="section-note">Tap the heart to mark your favorites</span>
+        </div>
+        <div class="rank-grid" id="rank-grid"></div>
+      </div>
+    </section>
+
+    <section id="about">
+      <div class="wrap about">
+        <div class="panel">
+          <span class="section-kicker">About the club</span>
+          <h2>Why Yoru?</h2>
+          <p><em>Yoru</em> (夜) means night — that quiet hour when the world slows down, the lights dim, and a good episode feels like a whole universe unfolding in your room.</p>
+          <p>Yoru Club is a fan page for the shows that stayed with me: the ones with unforgettable soundtracks, characters that feel like old friends, and endings that make you stare at the ceiling for twenty minutes.</p>
+        </div>
+        <div class="panel club-card">
+          <span class="section-kicker">Membership is free</span>
+          <p class="quote">“Come for the favorites. Stay for the 2 a.m. marathon and the shared love of a killer opening theme.”</p>
+          <button class="btn btn-primary" id="join-about" type="button">
+            <span id="join-label">Sign me up</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </button>
+          <div class="member-count">Club members: <strong id="members">1</strong> (that's you, once you join)</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap"><span class="moon-glyph">☾</span> Yoru Club · Made for late-night anime fans · 夜のクラブ</div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    // ============================================================
+    // EDIT YOUR TOP 5 HERE — replace the five objects below with
+    // your own titles, genres, blurbs, and reasons.
+    // ============================================================
+    const topAnime = [
+      {
+        title: 'Kaiji: Ultimate Survivor',
+        year: '2007',
+        studio: 'Madhouse',
+        tags: ['Psychological', 'Gambling'],
+        accent: '#ff5d6c',
+        accent2: '#c6314b',
+        glow: 'rgba(255, 93, 108, 0.24)',
+        blurb: 'Buried under debt after standing surety for a friend, Kaiji Itō is lured aboard a shadowy gambling ship where losing means far more than money.',
+        why: 'Nothing else makes a game of rock-paper-scissors feel this lethal — pure sweat, bluffs, and nerve.'
+      },
+      {
+        title: 'Monster',
+        year: '2004',
+        studio: 'Madhouse',
+        tags: ['Mystery', 'Thriller'],
+        accent: '#6fb8ff',
+        accent2: '#3d6fb8',
+        glow: 'rgba(111, 184, 255, 0.22)',
+        blurb: 'Dr. Kenzō Tenma saves a boy’s life, only to uncover that the child is tied to a wave of murders — and sets off across Europe to stop what he created.',
+        why: 'A slow-burn masterpiece with real moral weight and one of the most chilling villains in anime.'
+      },
+      {
+        title: 'Parasyte -the maxim-',
+        year: '2014',
+        studio: 'Madhouse',
+        tags: ['Sci-Fi', 'Horror'],
+        accent: '#b4e34b',
+        accent2: '#6c9c23',
+        glow: 'rgba(180, 227, 75, 0.20)',
+        blurb: 'Alien parasites quietly take over human bodies, and a high schooler’s mutated hand becomes the unlikely front line of an invasion.',
+        why: 'Body horror that weirdly finds room for tenderness, and a sharp question about what makes us human.'
+      },
+      {
+        title: 'Fullmetal Alchemist: Brotherhood',
+        year: '2009',
+        studio: 'Bones',
+        tags: ['Adventure', 'Action'],
+        accent: '#ff9d4d',
+        accent2: '#c45a1f',
+        glow: 'rgba(255, 157, 77, 0.22)',
+        blurb: 'Two brothers pay the ultimate price for a forbidden experiment and chase the Philosopher’s Stone across a country built on alchemy and secrets.',
+        why: 'Zero filler, a cast that feels like family, and a payoff that earns every tear.'
+      },
+      {
+        title: 'Attack on Titan',
+        year: '2013',
+        studio: 'Wit Studio / MAPPA',
+        tags: ['Dark Fantasy', 'Action'],
+        accent: '#3fbf8f',
+        accent2: '#1f7358',
+        glow: 'rgba(63, 191, 143, 0.22)',
+        blurb: 'Humanity hides behind colossal walls while giant man-eating Titans stalk the outside, and Eren Yeager swears to reclaim the world beyond them.',
+        why: 'Every revelation rewires the story — relentless tension and a haunting question about freedom.'
+      }
+    ];
+
+    const grid = document.getElementById('rank-grid');
+    const toast = document.getElementById('toast');
+    let toastTimer;
+
+    function showToast(message) {
+      toast.textContent = message;
+      toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove('show'), 2600);
+    }
+
+    topAnime.forEach((anime, index) => {
+      const card = document.createElement('article');
+      card.className = 'anime-card';
+      card.style.setProperty('--card-accent', anime.accent);
+      card.style.setProperty('--card-accent-2', anime.accent2);
+      card.style.setProperty('--card-glow', anime.glow);
+      card.style.animationDelay = (index * 70) + 'ms';
+
+      const rank = String(index + 1).padStart(2, '0');
+      const tags = anime.tags.map(t => '<span class="tag">' + t + '</span>').join('');
+
+      card.innerHTML =
+        '<span class="rank-num" aria-hidden="true">' + rank + '</span>' +
+        '<div class="card-top">' +
+          '<span class="rank-badge">#' + rank + '</span>' +
+          '<button class="fav-btn" type="button" aria-label="Favorite ' + anime.title + '" aria-pressed="false" title="Mark as favorite">' +
+            '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8Z"/></svg>' +
+          '</button>' +
+        '</div>' +
+        '<div class="card-body">' +
+          '<div class="meta">' + tags + '<span>' + anime.year + ' · ' + anime.studio + '</span></div>' +
+          '<h3>' + anime.title + '</h3>' +
+          '<p class="blurb">' + anime.blurb + '</p>' +
+          '<p class="why"><strong>Why it made the list:</strong> ' + anime.why + '</p>' +
+        '</div>';
+
+      const fav = card.querySelector('.fav-btn');
+      fav.addEventListener('click', () => {
+        const on = fav.getAttribute('aria-pressed') !== 'true';
+        fav.setAttribute('aria-pressed', String(on));
+        showToast(on ? '❤ ' + anime.title + ' added to your favorites' : 'Removed ' + anime.title + ' from favorites');
+      });
+
+      grid.appendChild(card);
+    });
+
+    // Club membership
+    let joined = false;
+    const joinNav = document.getElementById('join-nav');
+    const joinHero = document.getElementById('join-hero');
+    const joinButtons = [joinNav, joinHero, document.getElementById('join-about')];
+    const joinLabel = document.getElementById('join-label');
+    const members = document.getElementById('members');
+
+    function toggleJoin() {
+      joined = !joined;
+      members.textContent = joined ? '2' : '1';
+      joinLabel.textContent = joined ? 'You’re in ✓' : 'Sign me up';
+      joinNav.textContent = joined ? 'Member ✓' : 'Join the club';
+      joinHero.textContent = joined ? 'Member ✓' : 'Join the club';
+      joinButtons.forEach(b => b.classList.toggle('joined', joined));
+      showToast(joined ? 'Welcome to Yoru Club ☾ Grab a blanket and press play.' : 'You left the club — the moon will still be here.');
+    }
+
+    joinButtons.forEach(b => b.addEventListener('click', toggleJoin));
+  </script>
+</body>
+</html>
